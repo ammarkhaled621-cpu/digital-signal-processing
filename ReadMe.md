@@ -1,112 +1,145 @@
 
-# Lab 3: Frequency-Domain Filtering with FFT2
+# Lab 4: Noise and Filtering
 
 ## Introduction
 
-The purpose of this lab is to understand frequency-domain filtering using the 2D Fast Fourier Transform (FFT2) in MATLAB.
+The purpose of this lab is to understand different types of image noise and compare filtering methods using MATLAB.
 
-This lab covers frequency spectrum analysis, ideal and Gaussian low-pass filters, high-pass filtering, and the comparison between spatial-domain and frequency-domain filtering.
+The lab also uses Mean Square Error (MSE) and Signal-to-Noise Ratio (SNR) to evaluate image quality.
 
-## 1. Magnitude Spectrum
+## 1. Adding Different Noise Types
 
-The original image was converted to grayscale and transformed into the frequency domain using fft2.
+The original image was converted to grayscale.
 
-The fftshift function was used to move the zero-frequency component to the center of the spectrum.
+Two types of noise were added:
 
-Logarithmic scaling was applied to make the frequency components easier to visualize.
+- Gaussian noise with a mean of 0 and variance of 0.01.
+- Salt and pepper noise with a density of 0.05.
 
-![Magnitude Spectrum](./01_Magnitude_Spectrum.png)
+![Noise Types](./01_Noise_Types.png)
 
-Low frequencies are located near the center, while higher frequencies are located farther from the center.
+Gaussian noise causes random changes in pixel intensity.
 
-## 2. Ideal and Gaussian Low-Pass Filters
+Salt and pepper noise creates random black and white pixels in the image.
 
-Two low-pass filters were created in the frequency domain.
+## 2. Image Quality Metrics
 
-| Filter | Parameter |
-|---|---|
-| Ideal Low-Pass | Cutoff radius = 40 |
-| Gaussian Low-Pass | Sigma = 20 |
+MSE and SNR were calculated to measure image quality before filtering.
 
-![Low-Pass Masks](./02_Low_Pass_Masks.png)
+| Noise Type | MSE | SNR (dB) |
+|---|---:|---:|
+| Gaussian | 0.0097 | 11.49 |
+| Salt and Pepper | 0.0158 | 9.34 |
 
-The ideal filter removes frequencies above the cutoff radius completely.
+![Quality Metrics](./02_Quality_Metrics.png)
 
-The Gaussian filter gradually reduces higher frequencies, providing a smoother transition.
+MSE measures the difference between the original and noisy images.
 
-## 3. Applying Low-Pass Filters
+A lower MSE means less error.
 
-The frequency-domain filters were multiplied by the Fourier transform of the original image.
+SNR measures the signal power compared to the noise or error power.
 
-The inverse Fourier transform was then used to convert the filtered results back into the spatial domain.
+A higher SNR means better image quality according to this metric.
 
-![Low-Pass Results](./03_Low_Pass_Results.png)
+## 3. Linear Filtering
 
-Both filters reduce high-frequency components and smooth the image.
+Two linear filters were applied:
 
-The ideal filter can introduce ringing artifacts because of its sharp frequency cutoff.
+- 3 x 3 mean filter.
+- 3 x 3 Gaussian filter with sigma = 0.7.
 
-The Gaussian filter provides smoother filtering with less ringing.
+![Linear Filtering](./03_Linear_Filtering.png)
 
-## 4. Gaussian High-Pass Filtering
+The mean filter calculates the average value of neighboring pixels.
 
-The Gaussian high-pass filter was created using the complement of the low-pass filter.
+The Gaussian filter calculates a weighted average, giving more weight to pixels near the center.
 
-H_HP = 1 - H_LP
+Both filters reduce noise, but they can also blur edges and fine details.
 
-![High-Pass Result](./04_High_Pass_Result.png)
+## 4. Nonlinear Filtering
 
-The high-pass filter reduces low-frequency components and highlights edges and fine details in the image.
+A 3 x 3 median filter was applied to both noisy images.
 
-## 5. Spatial vs Frequency-Domain Filtering
+![Median Filtering](./04_Median_Filtering.png)
 
-Gaussian filtering was performed using two different methods:
+The median filter replaces each pixel with the median value of its neighboring pixels.
 
-- Spatial-domain filtering using imfilter.
-- Frequency-domain filtering using fft2 and ifft2.
+It is especially effective for removing salt and pepper noise because extreme pixel values can be removed without averaging them with other pixels.
 
-![Spatial vs Frequency](./05_Spatial_vs_Frequency.png)
+## 5. Comparison After Filtering
 
-According to the convolution theorem, convolution in the spatial domain corresponds to multiplication in the frequency domain.
+### MSE Results
 
-Both methods smooth the image. However, the results may differ because different Gaussian parameters and boundary handling methods were used.
+| Filter | Gaussian Noise | Salt and Pepper Noise |
+|---|---:|---:|
+| Noisy image | 0.0097 | 0.0158 |
+| Mean | 0.0013 | 0.0021 |
+| Gaussian | 0.0018 | 0.0031 |
+| Median | 0.0019 | 0.0001 |
+
+### SNR Results
+
+| Filter | Gaussian Noise (dB) | Salt and Pepper Noise (dB) |
+|---|---:|---:|
+| Noisy image | 11.486 | 9.3358 |
+| Mean | 20.293 | 18.042 |
+| Gaussian | 18.681 | 16.392 |
+| Median | 18.598 | 30.316 |
+
+![Filter Comparison](./05_Filter_Comparison.png)
+
+### Results Analysis
+
+For Gaussian noise, the mean filter achieved the best result in this experiment.
+
+It produced the lowest MSE of 0.0013 and the highest SNR of 20.293 dB.
+
+For salt and pepper noise, the median filter achieved the best result.
+
+It produced an MSE of approximately 0.0001 and an SNR of 30.316 dB.
+
+All three filters improved the image quality compared to the noisy images according to the calculated metrics.
+
+The results show that selecting the correct filter depends on the type of noise.
 
 ## 6. Short Reflections
 
-### Question 1: Why does ideal low-pass filtering cause ringing?
+### Question 1: Which noise is best removed by the median filter? Why?
 
-The ideal low-pass filter has a sharp cutoff between accepted and rejected frequencies.
+The median filter is best for salt and pepper noise.
 
-This sudden transition can create oscillations near sharp edges in the filtered image. This is known as the Gibbs phenomenon.
+It removes extreme black and white pixel values by selecting the middle value of neighboring pixels.
 
-Gaussian filtering reduces this problem by providing a smoother frequency transition.
+This helps remove impulse noise while preserving image details better than averaging.
 
-### Question 2: What does fftshift do visually?
+### Question 2: Why does linear filtering blur edges more?
 
-The fftshift function moves the zero-frequency component to the center of the spectrum.
+Linear filters calculate an average of neighboring pixel values.
 
-This makes the frequency spectrum easier to visualize and understand.
+Near an edge, dark and bright pixels are averaged together.
 
-Low frequencies appear near the center, while high frequencies appear farther away.
+This reduces the difference between them and makes the edge less sharp.
 
-### Question 3: When is frequency-domain filtering computationally preferable?
+### Question 3: How could we design adaptive filters to preserve detail?
 
-Frequency-domain filtering is usually preferable when processing large images with large filter kernels.
+An adaptive filter can change its behavior based on local image properties.
 
-FFT-based filtering can reduce computational cost compared to direct spatial convolution with large kernels.
+It can apply stronger smoothing in uniform or noisy areas and weaker smoothing near edges.
 
-For small kernels, spatial-domain filtering can be faster and simpler.
+This helps reduce noise while preserving important image details.
 
 ## AI Usage and Verification
 
-AI was used to help organize the MATLAB code, explain the filtering methods, and prepare the documentation.
+AI was used to help organize the MATLAB code, calculate SNR, explain the filtering methods, and prepare the documentation.
 
-The MATLAB results should be checked to verify that the filters behave as expected.
+The MATLAB script was executed successfully, and the actual MSE and SNR results were used to compare the filters.
 
 ## Conclusion
 
-In this lab, I learned how to transform an image from the spatial domain to the frequency domain using FFT2.
+In this lab, I learned how to add Gaussian and salt and pepper noise to an image.
 
-I also learned how low-pass and high-pass filters affect image details and how the convolution theorem connects spatial and frequency-domain filtering.
+I compared mean, Gaussian, and median filters using MSE and SNR.
 
-The lab demonstrates the advantages of Gaussian filtering and the limitations of ideal low-pass filtering.
+The mean filter performed best for Gaussian noise in this experiment, while the median filter performed best for salt and pepper noise.
+
+The results demonstrate the importance of choosing a suitable filter for each type of noise.
