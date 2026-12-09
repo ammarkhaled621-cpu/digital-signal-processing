@@ -1,97 +1,121 @@
-# Lecture 01 - Signal Visualization Using MATLAB
+# Lecture 02 – Sampling and Aliasing
 
 ## Objective
 
-The objective of this assignment is to generate and visualize simple signals using MATLAB and understand frequency, amplitude, and noise.
+The objective of this assignment is to investigate how different sampling frequencies affect a 10 Hz sine wave in MATLAB. I compared the original signal with sampled points, studied the Nyquist Sampling Theorem, and observed aliasing. The experiment also helped me choose a suitable sampling frequency for an engineering application.
 
-## Task 1: Create a Sine Wave
+## Original Signal
 
-I created a sine wave with amplitude 1, frequency 5 Hz, and duration 1 second.
+I generated a sine wave with a frequency of 10 Hz, an amplitude of 1, and a duration of 1 second. I used a time step of 0.0001 seconds to make the original signal look smooth.
 
-The signal was displayed with a title, axis labels, and grid.
+![Original 10 Hz signal](original_signal.png)
 
-## Task 2: Compare Different Frequencies
+## Nyquist Analysis
 
-I generated three sine waves with frequencies 2 Hz, 5 Hz, and 10 Hz.
+The highest frequency in the original signal is:
 
-**1. Which signal changes fastest?**
+`fmax = 10 Hz`
 
-The 10 Hz signal changes fastest.
+According to the Nyquist Sampling Theorem, the sampling frequency should be at least twice the highest signal frequency:
 
-**2. Which signal has the lowest frequency?**
+`fs >= 2 × fmax = 2 × 10 = 20 Hz`
 
-The 2 Hz signal has the lowest frequency.
+The theoretical Nyquist rate is **20 Hz**. However, sampling exactly at 20 Hz is not reliable for this sine wave: the sampling instants coincide with its zero crossings, so all sampled values are approximately zero. In practice, a sampling rate above the Nyquist rate is preferred.
 
-**3. How can you see the difference in the plots?**
+**Which sampling frequencies satisfy the Nyquist criterion?**
 
-The 10 Hz signal has more cycles in one second, while the 2 Hz signal has fewer cycles.
+- **15 Hz:** Below the Nyquist rate; does not satisfy the criterion.
+- **20 Hz:** Exactly at the theoretical boundary; not sufficient for reliable reconstruction in this example.
+- **25 Hz:** Above the Nyquist rate.
+- **50 Hz:** Above the Nyquist rate.
+- **100 Hz:** Above the Nyquist rate.
 
-## Task 3: Compare Different Amplitudes
+**Is sampling exactly at the Nyquist rate recommended?**
 
-I generated three sine waves with amplitudes 0.5, 1, and 2 using the same frequency of 5 Hz.
+No. Sampling at the exact boundary can give ambiguous or unusable samples depending on the signal phase. Real systems also need room for practical filters and measurement uncertainties.
 
-**1. Which signal has the largest amplitude?**
+## Results
 
-The signal with amplitude 2 has the largest amplitude.
+I plotted the original 10 Hz sine wave and overlaid sampled points at five different sampling frequencies.
 
-**2. Does changing amplitude change frequency?**
+| Sampling frequency | Sampling period | Observation |
+| --- | --- | --- |
+| 15 Hz | 0.0667 s | Too few samples; the 10 Hz signal aliases to an apparent 5 Hz signal. |
+| 20 Hz | 0.0500 s | All sample values are approximately zero in this example. |
+| 25 Hz | 0.0400 s | The samples represent the 10 Hz signal, but there are only 2.5 samples per cycle. |
+| 50 Hz | 0.0200 s | Five samples per cycle show the waveform more clearly. |
+| 100 Hz | 0.0100 s | Ten samples per cycle give a denser representation, but require more data. |
 
-No, changing amplitude does not change frequency.
+### Sampling figures
 
-**3. Give one real-world example where amplitude is important.**
+**15 Hz**
 
-In sound signals, amplitude is related to how loud the sound is.
+![Sampling at 15 Hz](sampling_15Hz.png)
 
-## Task 4: Add Noise
+**20 Hz**
 
-I generated a clean sine wave and added random noise to it.
+![Sampling at 20 Hz](sampling_20Hz.png)
 
-**1. What changed after adding noise?**
+**25 Hz**
 
-The signal became irregular because random noise was added.
+![Sampling at 25 Hz](sampling_25Hz.png)
 
-**2. Can you still recognize the original signal?**
+**50 Hz**
 
-Yes, I can still recognize the original sine wave, but it is less smooth.
+![Sampling at 50 Hz](sampling_50Hz.png)
 
-**3. Give one real-world source of signal noise.**
+**100 Hz**
 
-Electrical interference from nearby electronic devices.
+![Sampling at 100 Hz](sampling_100Hz.png)
 
-## Task 5: Save Figures
+## Aliasing Discussion
 
-I saved the following figures as PNG files:
+Aliasing occurs at **15 Hz** because the sampling frequency is below twice the original 10 Hz signal frequency. The samples can look like a lower-frequency signal, so the original frequency cannot be identified correctly from the samples alone. In this case, the apparent alias frequency is 5 Hz.
 
-- frequency_comparison.png
-- amplitude_comparison.png
-- clean_vs_noisy_signal.png
+At **20 Hz**, the sampling frequency is exactly the Nyquist rate. For the sine wave used in this experiment, the samples fall on the zero crossings. This is a boundary problem rather than the same below-Nyquist aliasing seen at 15 Hz.
 
-## Task 6: AI Usage
+At **25 Hz, 50 Hz, and 100 Hz**, the sampling frequencies are above the Nyquist rate for this ideal 10 Hz signal. Higher sampling rates give more points per cycle and make the waveform easier to visualize.
 
-**AI Tool Used:**
+For this experiment, I recommend **50 Hz** because it provides five samples per cycle with less data than 100 Hz. In a real machine monitoring system, the choice must also consider the highest vibration frequency of interest, anti-aliasing filters, and measurement accuracy.
 
-ChatGPT
+## Engineering Recommendation
 
-**Prompt:**
+I recommend **50 Hz for the given 10 Hz demonstration signal**. It is five times the signal frequency, so the sampled points show the shape more clearly than at 25 Hz, while producing only half as much data as 100 Hz. This can reduce storage and processing requirements.
 
-How can I add random noise to a sine wave in MATLAB and compare the clean and noisy signals using subplots?
+For an industrial vibration monitoring system, I would first check the full frequency range that the sensor needs to measure. I would then select a sampling rate with enough margin above twice the highest relevant frequency and use an analog anti-aliasing filter before sampling. A 50 Hz sampling rate should not automatically be used for machines that produce higher-frequency vibrations.
 
-**What AI Suggested:**
+## AI Usage
 
-ChatGPT suggested using the randn() function to generate random noise and adding it to the clean sine wave. It also suggested using subplot() to display both signals.
+**AI Tool Used:** ChatGPT
 
-**Did the code work immediately?**
+**Prompt(s):**
 
-Yes, the code worked when I ran it in MATLAB.
+- "Help me complete Lecture 02 – Sampling and Aliasing in MATLAB step by step."
+- "Explain how to sample a 10 Hz sine wave at 15, 20, 25, 50, and 100 Hz and compare the results."
+- "Create a complete README for my Lecture 02 assignment."
 
-**What did you modify?**
+**Summary of AI Response:**
 
-I used a noise amplitude of 0.3 and a sine wave frequency of 5 Hz.
+ChatGPT suggested MATLAB code to generate the original signal and overlay sampled points using subplots. It also explained the Nyquist rate, aliasing, and the differences between sampling frequencies, and helped organize this README.
 
-**How did you verify the result?**
+**What I Modified:**
 
-I ran the MATLAB code and checked the plots. The clean signal was smooth, while the noisy signal had random variations. I could still recognize the original sine wave.
+I organized the MATLAB tasks in one script and used the assignment's sampling frequencies. I did not make additional changes to the suggested sampling code before testing it. I reviewed the explanations and selected 50 Hz as the recommendation for this demonstration.
+
+**How I Verified the Results:**
+
+I ran the MATLAB code and inspected the figures. The original plot showed 10 complete cycles in one second. The sampling plots showed fewer points at 15 Hz and more points at 50 Hz and 100 Hz. At 20 Hz, the sampled points were approximately zero, as predicted by the sine-wave equation. I also checked the Nyquist calculation: `2 × 10 = 20 Hz`.
+
+## Files
+
+- `Lecture02_sampling_aliasing.m` – MATLAB script
+- `original_signal.png` – Original 10 Hz sine wave
+- `sampling_15Hz.png` – Sampling at 15 Hz
+- `sampling_20Hz.png` – Sampling at 20 Hz
+- `sampling_25Hz.png` – Sampling at 25 Hz
+- `sampling_50Hz.png` – Sampling at 50 Hz
+- `sampling_100Hz.png` – Sampling at 100 Hz
 
 ## Conclusion
 
-In this assignment, I learned how to create sine waves, compare different frequencies and amplitudes, add random noise, and save figures using MATLAB.
+This assignment helped me understand how sampling frequency affects signal representation. I learned that sampling below the Nyquist rate causes aliasing and that sampling at the exact boundary can also be problematic. A higher sampling frequency can improve visualization, but it also increases the amount of data to process.
