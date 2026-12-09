@@ -1,145 +1,153 @@
 
-# Lab 4: Noise and Filtering
+# Lab 5: Edge Detection and Segmentation
 
 ## Introduction
 
-The purpose of this lab is to understand different types of image noise and compare filtering methods using MATLAB.
+The purpose of this lab is to understand edge detection and image segmentation using MATLAB.
 
-The lab also uses Mean Square Error (MSE) and Signal-to-Noise Ratio (SNR) to evaluate image quality.
+Four edge detection methods were compared: Sobel, Prewitt, Canny, and Laplacian of Gaussian (LoG).
 
-## 1. Adding Different Noise Types
+Otsu thresholding was also used to convert the grayscale image into a binary image and identify connected regions.
 
-The original image was converted to grayscale.
+## 1. Basic Derivative Filters
 
-Two types of noise were added:
+The Sobel and Prewitt operators were applied to the grayscale image.
 
-- Gaussian noise with a mean of 0 and variance of 0.01.
-- Salt and pepper noise with a density of 0.05.
+![Sobel and Prewitt](./01_Sobel_Prewitt.png)
 
-![Noise Types](./01_Noise_Types.png)
+Both operators use first-order derivatives to detect changes in pixel intensity.
 
-Gaussian noise causes random changes in pixel intensity.
+Edges are related to high-frequency components because they represent rapid changes in image intensity.
 
-Salt and pepper noise creates random black and white pixels in the image.
+The results were:
 
-## 2. Image Quality Metrics
+- Sobel: 4757 edge pixels.
+- Prewitt: 4740 edge pixels.
 
-MSE and SNR were calculated to measure image quality before filtering.
+Both methods detected almost the same number of edge pixels.
 
-| Noise Type | MSE | SNR (dB) |
+## 2. Canny Edge Detection
+
+The Canny edge detector was applied using two threshold values:
+
+- Low threshold: 0.05
+- High threshold: 0.2
+
+![Canny Edges](./02_Canny_Edges.png)
+
+The Canny method uses several stages:
+
+- Gaussian smoothing.
+- Gradient calculation.
+- Non-maximum suppression.
+- Double thresholding.
+- Edge tracking by hysteresis.
+
+Canny detected 6821 edge pixels in this experiment.
+
+## 3. Laplacian of Gaussian (LoG)
+
+The Laplacian of Gaussian operator was applied to detect edges using second-order derivatives.
+
+![LoG Edges](./03_LoG_Edges.png)
+
+The method first smooths the image using a Gaussian filter and then detects edges using zero crossings of the Laplacian response.
+
+LoG detected 8386 edge pixels, which was the highest number among the four methods.
+
+However, detecting more edge pixels does not necessarily mean better edge detection.
+
+## 4. Image Segmentation Using Otsu
+
+The Otsu method was used to automatically calculate a threshold for image segmentation.
+
+The calculated threshold was:
+
+Otsu threshold = 0.3961
+
+![Otsu Segmentation](./04_Otsu_Segmentation.png)
+
+Pixels above the threshold were converted to white, while pixels equal to or below the threshold were converted to black.
+
+### Histogram Analysis
+
+![Otsu Histogram](./05_Otsu_Histogram.png)
+
+The histogram shows the distribution of pixel intensity values.
+
+Otsu automatically selects a threshold that separates pixels into two classes by maximizing the between-class variance.
+
+## 5. Region Labeling
+
+The bwlabel function was used to identify connected foreground regions in the binary image.
+
+The label2rgb function was used to visualize the regions using different colors.
+
+![Labeled Regions](./06_Labeled_Regions.png)
+
+The total number of connected regions was 89.
+
+These regions represent connected groups of foreground pixels, not necessarily 89 separate physical objects.
+
+## 6. Edge Detection Comparison
+
+![Edge Comparison](./07_Edge_Comparison.png)
+
+The total number of pixels in the original image was 196608.
+
+| Operator | Edge Pixels | Percentage |
 |---|---:|---:|
-| Gaussian | 0.0097 | 11.49 |
-| Salt and Pepper | 0.0158 | 9.34 |
-
-![Quality Metrics](./02_Quality_Metrics.png)
-
-MSE measures the difference between the original and noisy images.
-
-A lower MSE means less error.
-
-SNR measures the signal power compared to the noise or error power.
-
-A higher SNR means better image quality according to this metric.
-
-## 3. Linear Filtering
-
-Two linear filters were applied:
-
-- 3 x 3 mean filter.
-- 3 x 3 Gaussian filter with sigma = 0.7.
-
-![Linear Filtering](./03_Linear_Filtering.png)
-
-The mean filter calculates the average value of neighboring pixels.
-
-The Gaussian filter calculates a weighted average, giving more weight to pixels near the center.
-
-Both filters reduce noise, but they can also blur edges and fine details.
-
-## 4. Nonlinear Filtering
-
-A 3 x 3 median filter was applied to both noisy images.
-
-![Median Filtering](./04_Median_Filtering.png)
-
-The median filter replaces each pixel with the median value of its neighboring pixels.
-
-It is especially effective for removing salt and pepper noise because extreme pixel values can be removed without averaging them with other pixels.
-
-## 5. Comparison After Filtering
-
-### MSE Results
-
-| Filter | Gaussian Noise | Salt and Pepper Noise |
-|---|---:|---:|
-| Noisy image | 0.0097 | 0.0158 |
-| Mean | 0.0013 | 0.0021 |
-| Gaussian | 0.0018 | 0.0031 |
-| Median | 0.0019 | 0.0001 |
-
-### SNR Results
-
-| Filter | Gaussian Noise (dB) | Salt and Pepper Noise (dB) |
-|---|---:|---:|
-| Noisy image | 11.486 | 9.3358 |
-| Mean | 20.293 | 18.042 |
-| Gaussian | 18.681 | 16.392 |
-| Median | 18.598 | 30.316 |
-
-![Filter Comparison](./05_Filter_Comparison.png)
+| Sobel | 4757 | 2.42% |
+| Prewitt | 4740 | 2.41% |
+| Canny | 6821 | 3.47% |
+| LoG | 8386 | 4.27% |
 
 ### Results Analysis
 
-For Gaussian noise, the mean filter achieved the best result in this experiment.
+Sobel and Prewitt produced similar edge pixel counts.
 
-It produced the lowest MSE of 0.0013 and the highest SNR of 20.293 dB.
+Canny detected more edge pixels than Sobel and Prewitt.
 
-For salt and pepper noise, the median filter achieved the best result.
+LoG detected the highest number of edge pixels.
 
-It produced an MSE of approximately 0.0001 and an SNR of 30.316 dB.
+Edge detection quality should also be evaluated visually because a higher number of edge pixels does not always indicate a better result.
 
-All three filters improved the image quality compared to the noisy images according to the calculated metrics.
+## 7. Short Reflections
 
-The results show that selecting the correct filter depends on the type of noise.
+### Question 1: Which operator gives the thinnest, cleanest edges?
 
-## 6. Short Reflections
+Canny generally produces thin and clean edges because it uses non-maximum suppression and edge tracking.
 
-### Question 1: Which noise is best removed by the median filter? Why?
+These steps help remove unnecessary edge responses and preserve important edges.
 
-The median filter is best for salt and pepper noise.
+### Question 2: Why does Canny outperform simple gradient filters?
 
-It removes extreme black and white pixel values by selecting the middle value of neighboring pixels.
+Canny uses multiple processing stages instead of only calculating the gradient.
 
-This helps remove impulse noise while preserving image details better than averaging.
+It reduces noise, removes unnecessary edge responses, and connects weak edges to strong edges.
 
-### Question 2: Why does linear filtering blur edges more?
+This often produces more accurate and continuous edges than simple gradient filters.
 
-Linear filters calculate an average of neighboring pixel values.
+### Question 3: How does Otsu relate to histogram-based thresholding?
 
-Near an edge, dark and bright pixels are averaged together.
+Otsu uses the image histogram to automatically find a suitable threshold.
 
-This reduces the difference between them and makes the edge less sharp.
+It separates pixels into two classes by maximizing the variance between the classes.
 
-### Question 3: How could we design adaptive filters to preserve detail?
-
-An adaptive filter can change its behavior based on local image properties.
-
-It can apply stronger smoothing in uniform or noisy areas and weaker smoothing near edges.
-
-This helps reduce noise while preserving important image details.
+This allows image segmentation without manually selecting a threshold.
 
 ## AI Usage and Verification
 
-AI was used to help organize the MATLAB code, calculate SNR, explain the filtering methods, and prepare the documentation.
+AI was used to help organize the MATLAB code, explain the edge detection methods, and prepare the documentation.
 
-The MATLAB script was executed successfully, and the actual MSE and SNR results were used to compare the filters.
+The MATLAB script was executed successfully.
+
+The actual threshold value, number of connected regions, and edge pixel counts were used in this report.
 
 ## Conclusion
 
-In this lab, I learned how to add Gaussian and salt and pepper noise to an image.
+In this lab, I learned how to detect edges using Sobel, Prewitt, Canny, and LoG operators.
 
-I compared mean, Gaussian, and median filters using MSE and SNR.
+I also learned how to use Otsu thresholding for automatic image segmentation and how to identify connected regions.
 
-The mean filter performed best for Gaussian noise in this experiment, while the median filter performed best for salt and pepper noise.
-
-The results demonstrate the importance of choosing a suitable filter for each type of noise.
+The experiment showed that different edge detection methods produce different results and that both numerical and visual evaluation are important.
